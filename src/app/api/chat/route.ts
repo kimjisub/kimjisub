@@ -9,6 +9,10 @@ import { skillsMetas } from '@/content/skills/_index';
 
 const DAILY_LIMIT = 100;
 
+// OpenRouter 의 Anthropic 호환 주소. SDK 가 뒤에 /v1/messages 를 붙인다.
+const OPENROUTER_BASE_URL = 'https://openrouter.ai/api';
+const CHAT_MODEL = 'anthropic/claude-haiku-4.5';
+
 // 김지섭 본인으로서 응답
 const SYSTEM_PROMPT = `너는 김지섭(26세, 남성, 개발자)이야. AI가 아니라 김지섭 본인으로서 방문자와 대화해.
 이건 포트폴리오 사이트에 있는 채팅 기능이고, 방문자가 너한테 직접 말 거는 거야.
@@ -321,7 +325,7 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    if (!process.env.ANTHROPIC_API_KEY) {
+    if (!process.env.OPENROUTER_API_KEY) {
       return NextResponse.json({ error: 'API key not configured' }, { status: 500 });
     }
 
@@ -344,12 +348,14 @@ export async function POST(request: NextRequest) {
     });
 
     const client = new Anthropic({
-      apiKey: process.env.ANTHROPIC_API_KEY,
+      baseURL: OPENROUTER_BASE_URL,
+      authToken: process.env.OPENROUTER_API_KEY,
+      apiKey: null,
     });
 
     // Initial request with tools
     let response = await client.messages.create({
-      model: 'claude-haiku-4-5',
+      model: CHAT_MODEL,
       max_tokens: 1024,
       system: SYSTEM_PROMPT,
       tools,
@@ -394,7 +400,7 @@ export async function POST(request: NextRequest) {
 
       // Continue conversation
       response = await client.messages.create({
-        model: 'claude-haiku-4-5',
+        model: CHAT_MODEL,
         max_tokens: 1024,
         system: SYSTEM_PROMPT,
         tools,
@@ -417,7 +423,7 @@ export async function POST(request: NextRequest) {
       ];
 
       const suggestionResponse = await client.messages.create({
-        model: 'claude-haiku-4-5',
+        model: CHAT_MODEL,
         max_tokens: 256,
         system: `지금까지의 대화를 보고, 방문자가 다음에 물어볼 만한 자연스러운 후속 질문 3개를 JSON 배열로만 반환해.
 - 짧고 자연스러운 구어체

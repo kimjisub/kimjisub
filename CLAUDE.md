@@ -211,4 +211,4 @@ pm2 restart kimjisub-web
 `.env` 파일 필요 (커밋하지 않음):
 - `DATABASE_URL` — Supabase 연결 (pgbouncer pooler)
 - `DIRECT_URL` — Supabase 직접 연결 (마이그레이션용)
-- `ANTHROPIC_API_KEY` — AI 터미널 기능용
+- `OPENROUTER_API_KEY` — AI 터미널 기능용 (OpenRouter 키 `jisub/jisub.kim`)
